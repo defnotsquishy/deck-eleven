@@ -52,26 +52,6 @@ const crumb=(path,title)=>link(path,icon('back',17)+esc(title),'back');
 const subjectIcon=s=>`<span class="subject-icon ${s}">${icon(s,25)}</span>`;
 const known=d=>forDeck(d).filter(c=>state.known.includes(c.id)).length;
 const resumeCard=()=>cardById.get(state.last);
-function home(){
- const recent=resumeCard();
- return `<section class="hero" data-enter><div class="wrap">
- <div class="hero-intro">
- <div class="hero-copy">
- <div class="eyebrow">${icon('hat',22)} Year 11</div>
- <h1>GCSE revision,<br><span>made <span class="under">simple.<svg aria-hidden="true" viewBox="0 0 260 18" preserveAspectRatio="none"><path d="M3 13Q114 -6 254 8Q261 12 252 14Q150 8 12 18Q1 18 3 13" fill="#ffce40"/></svg></span></span></h1>
- <p>Revise Sociology, History, Geography and English with flashcards and real exam papers.</p>
- <div class="actions">${link('flashcards',icon('cards',21)+'Study flashcards','btn primary')}${link('papers',icon('paper',20)+'Past papers','btn')}</div>
- </div>
- <div class="hero-art">${heroArt()}</div></div>
- <div class="shelf"><div class="section-top"><h2>Your subjects</h2>
- ${recent?link('study/'+recent.d.id,'Continue '+esc(recent.d.name)+icon('arrow',17),'text-link recent'):link('study/mix',icon('shuffle',18)+'Quick shuffle','text-link')}</div>
- <div class="subjects">${subjects.map(s=>`<a href="#/flashcards/${s}" class="subject ${s}">${subjectArt(s,s)}<div class="subject-info">
- <div class="subject-label">${subjectIcon(s)} <span>${info[s].board}</span></div>
- <h3>${info[s].name}</h3>
- <p>${forSubject(s).length} topics <span>·</span> ${cards.filter(c=>c.d.subject===s).length} flashcards</p>
- <div class="explore">View topics ${icon('arrow',19)}</div></div></a>`).join('')}</div></div>
- </div></section>`
-}
 function pageTitle(title,description,aside=''){
  return `<div class="page-head"><div><h1>${title}</h1><p>${description}</p></div>${aside}</div>`
 }
@@ -238,14 +218,16 @@ function sources(){
  ['London Protest, Selena Sheridan, 2010','https://commons.wikimedia.org/wiki/File:London_Protest_2010_-_5164008987.jpg',external('https://creativecommons.org/licenses/by/2.0/','CC BY 2.0')+'. Cropped, converted to monochrome and adjusted for contrast.'],
  ['Matterhorn, narya, 2016','https://commons.wikimedia.org/wiki/File:Matterhorn_suisse.jpg','CC0. Cropped and converted to monochrome.'],
  ['The Chandos portrait of William Shakespeare','https://commons.wikimedia.org/wiki/File:Shakespeare.jpg','Attributed to John Taylor, National Portrait Gallery, London. Public domain.'],
+ ['Catherine of Aragon, English School, c. 1520','https://commons.wikimedia.org/wiki/File:Catalina_de_Arag%C3%B3n,_palacio_de_Lambeth.jpg','Lambeth Palace, London. Public domain.'],
  ['Brandenburger Tor, QueenElisabeththeThird, 2019','https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_2019.jpg','CC0. Cropped and converted to monochrome.']
  ];
  dialog('Sources & credits',`<div class="prose"><p>Deck Eleven is an independent study resource for Year 11. The flashcards use original wording. Exam papers and mark schemes open on the exam boards’ websites and remain their property.</p><h3>Courses</h3>
  ${list.map(([title,url,note],i)=>(i===5?'<h3>Artwork and photography</h3>':'')+'<div>'+external(url,title)+(note?'<small>'+note+'</small>':'')+'</div>').join('')}
- <h3>Typefaces</h3><div>${external('assets/dmsans-licence.txt','DM Sans')} and ${external('assets/familjengrotesk-licence.txt','Familjen Grotesk')} under the SIL Open Font License.</div></div>`)
+ <h3>Typefaces</h3><div>${external('assets/dmsans-licence.txt','DM Sans')}, ${external('assets/familjengrotesk-licence.txt','Familjen Grotesk')} and ${external('assets/caveat-licence.txt','Caveat')} under the SIL Open Font License.</div></div>`)
 }
-function privacy(){dialog('Privacy',`<div class="prose"><p>Deck Eleven stores your bookmarks, learned cards and last position in this browser. There’s no account or syncing between devices.</p><p>Clearing this site’s data removes your progress. Other people using the same browser profile can see it.</p><p>GitHub Pages hosts this website. Paper and source links open external sites with their own privacy policies.</p>${button('Clear my study data','reset','btn small')}</div>`)}
+function privacy(){dialog('Privacy',`<div class="prose"><p>Deck Eleven stores your bookmarks, learned cards, last position and appearance preference in this browser. There’s no account or syncing between devices.</p><p>Clearing this site’s data removes your progress. Other people using the same browser profile can see it.</p><p>GitHub Pages hosts this website. Paper and source links open external sites with their own privacy policies.</p>${button('Clear my study data','reset','btn small')}</div>`)}
 const actions={
+ trailer:openFilm,
  flip,prev:()=>nextCard(-1,'prev'),next:()=>nextCard(1,'next'),known:setKnown,privacy,sources,
  close:()=>pop.close(),
  shuffle:()=>{const s=session;const before=s.list[s.i];s.list=shuffle(s.list);if(s.list.length>1&&s.list[0]===before)s.list.push(s.list.shift());s.i=0;showCard();toast('Cards shuffled')},
@@ -271,7 +253,8 @@ function render(initial=false){
  document.title=(page==='home'?'GCSE revision for Year 11':$('main h1').textContent)+' | Deck Eleven';
  document.body.dataset.view=page;
  if(!initial)main.focus({preventScroll:true});
- window.scrollTo(0,0)
+ window.scrollTo(0,0);
+ mountHome(page);
 }
 $('#search').onclick=showSearch;
 window.addEventListener('hashchange',()=>render());
@@ -299,4 +282,5 @@ document.addEventListener('keydown',e=>{
 let startPoint;
 main.addEventListener('touchstart',e=>{startPoint=e.target.closest('.flip-area')?e.touches[0]:null},{passive:true});
 main.addEventListener('touchend',e=>{if(!startPoint)return;const x=e.changedTouches[0].clientX-startPoint.clientX,y=e.changedTouches[0].clientY-startPoint.clientY;startPoint=null;if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.6){if(e.cancelable)e.preventDefault();nextCard(x<0?1:-1)}},{passive:false});
+pop.addEventListener('close',()=>{if(!pop.open&&pop.querySelector('video')){pop.querySelector('video').pause();pop.replaceChildren()}});
 render(true);

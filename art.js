@@ -34,7 +34,7 @@ const heroArt = () => `<svg class="collage" viewBox="0 0 660 470" aria-hidden="t
  <g stroke="#10213a" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"><path d="m359 418 90-10-72 23 119-23"/></g>
 </g></svg>`;
 const subjectArt = (subject, id) => {
- if(subject==='geography'||subject==='english')return extraArt(subject);
+ if(subject==='geography'||subject==='english')return extraArt(subject,id);
  const soc=subject==='sociology';
  const outline=soc?'M0 274L15 274 18 246 4 215 24 184 34 181 31 104 81 89 93 103 99 148 128 172 166 168 160 141 201 126 214 111 248 114 258 124 257 210 273 214 290 116 372 129 369 163 380 162 381 143 407 149 402 175 422 181 430 161 446 166 456 126 480 142 500 144V332H0Z':'M37 215L61 211 62 205 76 203 76 182 67 172 219 164 216 157 227 157 227 150 262 149 256 141 249 146 247 139 249 129 247 115 243 111 246 96 255 95 268 118 278 119 276 99 278 92 285 96 300 117 311 111 315 84 303 72 302 64 308 53 303 35 316 40 326 32 323 45 318 50 325 56 324 63 319 69 318 84 324 84 325 77 331 77 335 88 341 83 344 98 350 113 355 93 363 84 360 111 362 123 358 143 370 143 381 155 570 145 584 184 577 187 600 243V450H0V317H55L60 231Z';
  return `<svg class="subject-art" viewBox="0 0 310 225" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
@@ -49,8 +49,8 @@ const subjectArt = (subject, id) => {
  </svg>`
 };
 
-function extraArt(id){
- const mountain=id==='geography';
+function extraArt(subject,id){
+ const mountain=subject==='geography';
  const path=mountain?'M0 130L14 135 48 129 54 132 80 131 96 120 108 96 115 91 125 77 134 71 139 56 145 51 153 60 154 66 161 70 171 87 175 103 181 105 196 120 215 135 231 151 258 155 258 220H0Z':'M25 510Q50 350 141 301L165 268L158 240Q101 251 113 167Q117 122 155 111Q180 54 245 63Q304 61 339 143Q399 178 366 258L340 268L397 301L451 352V574H16Z';
  return `<svg class="subject-art" viewBox="0 0 310 225" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
  <defs><clipPath id="cut${id}"><path d="${path}"/></clipPath>
@@ -62,4 +62,21 @@ function extraArt(id){
  </g>
  ${mountain?'<g fill="none" stroke="#275fc1" stroke-width="4" stroke-linecap="round"><path d="M79 84Q92 82 97 97Q101 82 119 80M49 56Q63 54 70 69Q73 51 89 47M245 81Q255 79 260 89Q264 76 275 75"/></g>':'<path d="m272 25 2 23 22-1-19 12 11 19-20-12-12 18 3-24-19-3 21-6zM103 87l5 21 20 2-20 6-5 21-4-21-19-2 18-6z" fill="#e59113"/>'}
  </svg>`
+}
+
+function portrait(person){
+ const henry=person==="henry";
+ const shape=henry?"M15 374L18 327 11 321 18 298 5 273 11 211Q14 201 27 195 Q46 165 112 181L122 176 136 176 223 147 223 101 191 101 Q193 136 154 124 Q140 106 166 78 L185 61 Q275 -5 355 35 Q373 44 372 63L330 79 325 87 Q338 85 329 111L328 152 370 174 386 181Q427 181 446 192Q490 212 487 267L475 310 Q499 312 469 350L493 380 500 449 20 449Z":"M0 1231Q82 1103 217 951Q268 727 319 563Q325 444 359 336L335 276Q461 196 566 99Q662 144 750 149Q842 244 944 241Q1098 590 1318 1352V1686H0Z";
+ return `<svg class="portrait" viewBox="0 0 600 430" aria-hidden="true">
+ <defs><clipPath id="mask-${person}"><path d="${shape}"/></clipPath>
+ <clipPath id="crop-${person}"><path d="M0 0H600V393L490 382 451 387 424 384 386 399 335 397 310 405 266 410 204 403 156 412 101 408 50 401 0 408Z"/></clipPath>
+ <pattern id="grain-${person}" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.4" fill="#1742b2"/></pattern></defs>
+ <g clip-path="url(#crop-${person})"><circle cx="310" cy="218" r="189" fill="${henry?'#ffcf40':'#98e5ce'}"/>
+ <circle cx="428" cy="240" r="128" fill="url(#grain-${person})" opacity=".77"/>
+ <g transform="${henry?'translate(44 6) scale(1.04)':'translate(77 -2) scale(.338)'}">
+ <path d="${shape}" fill="white" stroke="white" stroke-width="${henry?16:46}" stroke-linejoin="round"/>
+ <image href="assets/${henry?'holbein':'catherine'}.webp" clip-path="url(#mask-${person})" width="${henry?500:1318}" height="${henry?595:1686}" preserveAspectRatio="none"/></g></g>
+ <path d="M66 145 23 121M102 108 71 58M139 84 136 41" stroke="#355eff" stroke-width="11" stroke-linecap="round"/>
+ <path d="M480 47Q480 100 428 101Q479 103 481 159Q486 105 533 101Q482 100 480 47" fill="#fff" stroke="#152340" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M120 371 229 389 218 421 106 399Z" fill="#ffd757" opacity=".9"/></svg>`
 }
