@@ -29,18 +29,18 @@
   document.addEventListener('DOMContentLoaded', () => {
     apply();
     const toggle = document.querySelector('#theme-toggle');
+    let finish;
     toggle.onclick = () => {
       const update = () => choose(root.dataset.theme === 'dark' ? 'light' : 'dark');
       const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (motion && document.startViewTransition) {
-        const b = toggle.getBoundingClientRect();
-        root.style.setProperty('--wipe-origin', (b.x+b.width/2)+'px '+(b.y+b.height/2)+'px');
-        document.startViewTransition(update);
-        return;
+      if (motion) {
+        clearTimeout(finish);
+        root.classList.add('changing-theme');
+        finish = setTimeout(() => root.classList.remove('changing-theme'), 330);
       }
       update();
       if (motion && toggle.animate) {
-        toggle.animate([{transform:'rotate(-48deg) scale(.86)'},{transform:'none'}], {duration:250,easing:'cubic-bezier(.23,1,.32,1)'});
+        toggle.animate([{transform:'rotate(-72deg) scale(.72)'},{transform:'rotate(8deg) scale(1.13)',offset:.67},{transform:'none'}], {duration:310,easing:'cubic-bezier(.23,1,.32,1)'});
       }
     };
     document.querySelector('#appearance').onchange=e=>choose(e.target.value);

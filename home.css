@@ -238,14 +238,10 @@ html .landing .sprint .btn:hover{background:#f4f7ff}
  .quiz-turn:not(.is-back):hover,.tile:hover,.tile:hover .subject-art{transform:none}
 }
 
-@keyframes changeTheme{
- from{clip-path:circle(0 at var(--wipe-origin))}
- to{clip-path:circle(145vmax at var(--wipe-origin))}
-}
 @keyframes cutout{from{transform:translateY(30%) rotate(6deg);opacity:.15}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:no-preference){
- ::view-transition,::view-transition-group(root),::view-transition-image-pair(root),::view-transition-old(root),::view-transition-new(root){pointer-events:none}
- ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
- ::view-transition-new(root){animation:changeTheme .48s cubic-bezier(.36,0,.2,1) both}
+ .changing-theme :is(body,.nav,.quiz-side,.tile,.deck,.face,.exam-list,.saved-list,.tabs,.closing,.iconbtn,.quiz-meta span,h1,h2,h3,em,p){
+  transition:color .24s,background-color .24s,border-color .24s,box-shadow .24s,transform .28s var(--ease)
+ }
  .tile.on-stage .subject-art{animation:cutout .64s calc(70ms + var(--delay,0ms)) var(--ease) backwards}
 }
