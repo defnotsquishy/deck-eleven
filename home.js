@@ -106,7 +106,7 @@ function mountHome(page){
    if (motion()&&demoPaper.animate) demoPaper.animate([{opacity:.25,transform:'translate(10%,2%) rotate(11deg)'},{opacity:1,transform:'rotate(5deg)'}],{duration:300,easing:'cubic-bezier(.23,1,.32,1)'});
    describe()
  };
- const fan=$('.fan'), leafA=$('.leaf-a'),leafB=$('.leaf-b'), star=$('.corner-star'),spark=$('.sparkle'),sprint=$('.sprint'),art=$('.sprint-decor .collage'), sheets=$$('.exam-sheet');
+ const sketch=$('.sketch'),fan=$('.fan'), leafA=$('.leaf-a'),leafB=$('.leaf-b'), star=$('.corner-star'),spark=$('.sparkle'),sprint=$('.sprint'),art=$('.sprint-decor .collage'), sheets=$$('.exam-sheet');
  const clamp=(v)=>Math.max(0,Math.min(1,v));
  let frame=0,watch;
  function draw(){
@@ -115,6 +115,7 @@ function mountHome(page){
   const top=motion()?clamp((window.scrollY-Math.max(0,pos.top+window.scrollY-h*.32))/(pos.height*1.25)):0;
   const spread=motion()?clamp((h-paper.top)/(Math.min(h*.66,paper.height*.96))):1;
   const reveal=motion()?clamp((h-end.top)/Math.min(h*.60,end.height*.84)):1;
+  sketch.style.opacity=1-clamp((top-.06)*4);
   leafA.style.transform='rotate('+(-14-top*18)+'deg) translate('+(-8-top*9)+'%,'+top*6+'%)';
   leafB.style.transform='rotate('+(-5-top*7)+'deg) translate(-4%,'+(2+top*6)+'%)';
   star.style.transform='rotate('+(11+top*105)+'deg) translateY('+top*18+'%)';
