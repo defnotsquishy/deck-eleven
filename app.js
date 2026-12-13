@@ -1,6 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const paths={
+ bolt:'<path d="M14 2 4 14h7l-1 8 10-13h-7z"/>',
  geography:'<circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.2" ry="9.4"/><path d="M3 9h18M3 15h18"/>',
  english:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>' ,
  arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
@@ -219,7 +220,12 @@ function sources(){
  ['Matterhorn, narya, 2016','https://commons.wikimedia.org/wiki/File:Matterhorn_suisse.jpg','CC0. Cropped and converted to monochrome.'],
  ['The Chandos portrait of William Shakespeare','https://commons.wikimedia.org/wiki/File:Shakespeare.jpg','Attributed to John Taylor, National Portrait Gallery, London. Public domain.'],
  ['Catherine of Aragon, English School, c. 1520','https://commons.wikimedia.org/wiki/File:Catalina_de_Arag%C3%B3n,_palacio_de_Lambeth.jpg','Lambeth Palace, London. Public domain.'],
- ['Brandenburger Tor, QueenElisabeththeThird, 2019','https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_2019.jpg','CC0. Cropped and converted to monochrome.']
+ ['Brandenburger Tor, QueenElisabeththeThird, 2019','https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_2019.jpg','CC0. Cropped and converted to monochrome.'],
+ ['Florence Nightingale, Henry Hering, c. 1860','https://commons.wikimedia.org/wiki/File:Florence_Nightingale_%28H_Hering_NPG_x82368%29.jpg','National Portrait Gallery, London. Public domain.'],
+ ['Charles Dickens, J. Gurney & Son, 1867','https://commons.wikimedia.org/wiki/File:Charles_Dickens_1867.jpg','Library of Congress. Public domain.'],
+ ['Karl Marx, John Jabez Edwin Mayall, 1875','https://commons.wikimedia.org/wiki/File:Karl_Marx_1875_photographic_portrait_%28cropped%29.png','Public domain.'],
+ ['Émile Durkheim, unknown photographer, before 1918','https://commons.wikimedia.org/wiki/File:%C3%89mile_Durkheim.jpg','Public domain.'],
+ ['Mexico City Skyline, Leandro’s World Tour, 2009','https://commons.wikimedia.org/wiki/File:Mexico_City_Skyline.jpg',external('https://creativecommons.org/licenses/by/2.0/','CC BY 2.0')+'. Cropped for the illustrated card.']
  ];
  dialog('Sources & credits',`<div class="prose"><p>Deck Eleven is an independent study resource for Year 11. The flashcards use original wording. Exam papers and mark schemes open on the exam boards’ websites and remain their property.</p><h3>Courses</h3>
  ${list.map(([title,url,note],i)=>(i===5?'<h3>Artwork and photography</h3>':'')+'<div>'+external(url,title)+(note?'<small>'+note+'</small>':'')+'</div>').join('')}
@@ -227,7 +233,6 @@ function sources(){
 }
 function privacy(){dialog('Privacy',`<div class="prose"><p>Deck Eleven stores your bookmarks, learned cards, last position and appearance preference in this browser. There’s no account or syncing between devices.</p><p>Clearing this site’s data removes your progress. Other people using the same browser profile can see it.</p><p>GitHub Pages hosts this website. Paper and source links open external sites with their own privacy policies.</p>${button('Clear my study data','reset','btn small')}</div>`)}
 const actions={
- trailer:openFilm,
  flip,prev:()=>nextCard(-1,'prev'),next:()=>nextCard(1,'next'),known:setKnown,privacy,sources,
  close:()=>pop.close(),
  shuffle:()=>{const s=session;const before=s.list[s.i];s.list=shuffle(s.list);if(s.list.length>1&&s.list[0]===before)s.list.push(s.list.shift());s.i=0;showCard();toast('Cards shuffled')},
@@ -282,5 +287,4 @@ document.addEventListener('keydown',e=>{
 let startPoint;
 main.addEventListener('touchstart',e=>{startPoint=e.target.closest('.flip-area')?e.touches[0]:null},{passive:true});
 main.addEventListener('touchend',e=>{if(!startPoint)return;const x=e.changedTouches[0].clientX-startPoint.clientX,y=e.changedTouches[0].clientY-startPoint.clientY;startPoint=null;if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.6){if(e.cancelable)e.preventDefault();nextCard(x<0?1:-1)}},{passive:false});
-pop.addEventListener('close',()=>{if(!pop.open&&pop.querySelector('video')){pop.querySelector('video').pause();pop.replaceChildren()}});
 render(true);

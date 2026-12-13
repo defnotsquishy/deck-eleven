@@ -64,19 +64,71 @@ function extraArt(subject,id){
  </svg>`
 }
 
-function portrait(person){
- const henry=person==="henry";
- const shape=henry?"M15 374L18 327 11 321 18 298 5 273 11 211Q14 201 27 195 Q46 165 112 181L122 176 136 176 223 147 223 101 191 101 Q193 136 154 124 Q140 106 166 78 L185 61 Q275 -5 355 35 Q373 44 372 63L330 79 325 87 Q338 85 329 111L328 152 370 174 386 181Q427 181 446 192Q490 212 487 267L475 310 Q499 312 469 350L493 380 500 449 20 449Z":"M0 1231Q82 1103 217 951Q268 727 319 563Q325 444 359 336L335 276Q461 196 566 99Q662 144 750 149Q842 244 944 241Q1098 590 1318 1352V1686H0Z";
- return `<svg class="portrait" viewBox="0 0 600 430" aria-hidden="true">
- <defs><clipPath id="mask-${person}"><path d="${shape}"/></clipPath>
- <clipPath id="crop-${person}"><path d="M0 0H600V393L490 382 451 387 424 384 386 399 335 397 310 405 266 410 204 403 156 412 101 408 50 401 0 408Z"/></clipPath>
- <pattern id="grain-${person}" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.4" fill="#1742b2"/></pattern></defs>
- <g clip-path="url(#crop-${person})"><circle cx="310" cy="218" r="189" fill="${henry?'#ffcf40':'#98e5ce'}"/>
- <circle cx="428" cy="240" r="128" fill="url(#grain-${person})" opacity=".77"/>
- <g transform="${henry?'translate(44 6) scale(1.04)':'translate(77 -2) scale(.338)'}">
- <path d="${shape}" fill="white" stroke="white" stroke-width="${henry?16:46}" stroke-linejoin="round"/>
- <image href="assets/${henry?'holbein':'catherine'}.webp" clip-path="url(#mask-${person})" width="${henry?500:1318}" height="${henry?595:1686}" preserveAspectRatio="none"/></g></g>
- <path d="M66 145 23 121M102 108 71 58M139 84 136 41" stroke="#355eff" stroke-width="11" stroke-linecap="round"/>
- <path d="M480 47Q480 100 428 101Q479 103 481 159Q486 105 533 101Q482 100 480 47" fill="#fff" stroke="#152340" stroke-width="6" stroke-linejoin="round"/>
- <path d="M120 371 229 389 218 421 106 399Z" fill="#ffd757" opacity=".9"/></svg>`
+// Each outline uses coordinates from the original photograph or painting.
+// Separate clip IDs allow the same print to be laid on several pieces of paper.
+const cutouts = {
+  henry: {
+    file:'holbein', height:595, pos:'translate(25 -9) scale(1.11)', colour:'#ffcc35',
+    line:'M12 413L15 374L18 327 11 321 18 298 5 273 11 211Q14 201 27 195Q46 165 112 181L122 176 136 176 223 147 223 101 191 101 Q193 136 154 124 Q140 106 166 78 L185 61 Q275 -5 355 35 Q373 44 372 63L330 79 325 87 Q338 85 329 111L328 152 370 174 386 181Q427 181 446 192Q490 212 487 267L475 310 Q499 312 469 350L493 380 500 449 20 449Z'
+  },
+  catherine: {
+    height:640, pos:'translate(56 -22) scale(1.03)', colour:'#9ce7d1',
+    line:'M0 473L81 364 119 213 127 142 137 119 127 104 215 38 282 57 324 87 358 91Q422 213 500 521V579H0Z'
+  },
+  will: {
+    height:638, pos:'translate(5 -49) scale(1.09)', colour:'#ffbd39',
+    line:'M42 530 58 445Q77 360 156 333L180 303 175 269Q124 278 122 196L129 182 115 163 128 131 151 122 155 98 194 79 223 67Q317 40 367 154L389 168 412 192 420 227 410 263Q383 299 372 300L405 325 456 350 500 392V510Z'
+  },
+  nightingale: {
+    height:695, pos:'translate(63 -48) scale(.965)', colour:'#74dfc9',
+    line:'M40 557Q34 502 114 450L140 426 152 427 168 412 177 384 151 378 129 368 122 338 130 322 95 317 94 285 99 265 92 248 97 220 101 180 99 154 114 142 148 87 181 79 194 69 211 71 222 60 277 66 303 76 334 97 350 119 364 135 367 152 381 162 380 176 392 190 395 221 390 235 395 251 391 264 399 286 379 299 370 314 355 333 323 346 326 359 386 392 409 403 420 428 447 449 443 463 462 482 490 517 500 572Z'
+  },
+  marx: {
+    height:628, pos:'translate(-23 -67) scale(1.34)', colour:'#ff9274',
+    line:'M49 398Q58 366 80 345L98 321 117 307 132 266 143 255 163 244 169 221 148 209 154 198 137 188 142 174 140 132 153 103 165 95 159 85 184 66 224 59 253 62 279 94 304 104 320 127 331 144 324 156 315 161 322 174 303 185 315 205 369 217Q414 237 438 286L483 408Z'
+  },
+  dickens: {
+    height:658, pos:'translate(71 -23) scale(.93)', colour:'#ffd36f',
+    line:'M0 477Q73 444 108 388L116 356 105 321 112 300 96 286 94 256 85 232 81 181 94 135 103 117 107 93 161 61 224 43 277 54 309 52 350 77 394 123 423 131 416 176 394 211 376 222 396 278 395 292 378 305 393 331 398 372 407 391 421 432 418 450 424 470 413 505 456 527 500 595 0 594Z'
+  },
+  emile: {
+    height:680, pos:'translate(17 -38) scale(1.075)', colour:'#ff9274',
+    line:'M188 475L198 422 190 385 197 301 205 268 203 250 158 254 149 245 154 215 134 218 137 198 153 189 145 182 150 164 134 158 134 144 141 101Q165 49 227 55Q284 58 287 122L285 179 283 193 296 201C322 229 378 236 403 258Q447 292 464 461Z'
+  },
+  mountain: {
+    height:332, pos:'translate(-17 -46) scale(1.91)', colour:'#77adff',
+    line:'M0 147L13 149 43 142 58 147 89 144 106 132 122 106 130 100 140 86 151 78 155 66 161 57 171 69 187 91 195 112 204 116 222 136 261 168 334 178 334 280H0Z'
+  },
+  mexico: {
+    height:209, pos:'translate(-928 -274) scale(3.86)', colour:'#80b7ff',
+    line:'M238 123L252 110 268 109 270 112 282 111 282 105 288 105 288 102 293 104 293 112 303 112 303 108 310 108 312 89 320 86 320 110 322 110 322 89 328 87 330 90 330 114 338 114 338 108 343 108 343 97 348 97 348 107 356 107 356 104 364 104 364 112 372 113 374 104 380 104 382 111 388 111 388 106 395 106 396 112 406 111 406 171H238Z'
+  }
+};
+
+function printArt(name,slot,plain=false){
+ const item=cutouts[name];
+ const id='print-'+slot;
+ const {line, pos, height, colour}=item;
+ const width=name==='mexico'?3.5:name==='mountain'?8:13;
+ return `<svg class="print-art" viewBox="0 0 600 430" aria-hidden="true" focusable="false">
+ <defs>
+  <clipPath id="${id}-shape"><path d="${line}"/></clipPath>
+  <clipPath id="${id}-edge"><path d="M0 0H600V392L566 394 543 388 528 392 504 384 485 393 462 389 424 384 386 399 335 397 310 405 266 410 204 403 197 408 162 406 128 411 89 407 67 395 26 400 0 392Z"/></clipPath>
+  <pattern id="${id}-dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.3" fill="#142c67"/></pattern>
+ </defs>
+ <g clip-path="url(#${id}-edge)">
+  <circle cx="304" cy="233" r="195" fill="${colour}"/>
+  <circle cx="435" cy="235" r="128" fill="url(#${id}-dots)" opacity=".57"/>
+  <g transform="${pos}">
+   <path d="${line}" stroke="#fff" fill="#fff" stroke-width="${width}" stroke-linejoin="round"/>
+   <image href="assets/${item.file||name}.webp" width="500" height="${height}" preserveAspectRatio="none" clip-path="url(#${id}-shape)"/>
+  </g>
+ </g>
+ ${plain?'':`<g stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M72 133 32 119M106 98 73 55M145 76 136 34" stroke="currentColor" stroke-width="11"/>
+  <path d="M486 28Q486 79 436 81Q481 86 485 135Q490 85 536 81Q488 80 486 28Z" fill="#fff" stroke="#172544" stroke-width="6"/>
+  <path d="M528 114Q531 142 556 145Q533 149 528 174Q525 149 498 145Q526 142 528 114Z" fill="#ffce35" stroke="#172544" stroke-width="5"/>
+  <path d="M83 365 227 386 222 393 224 402 218 420 75 401 81 395 76 382 83 379Z" fill="#ffda5e" opacity=".86"/>
+ </g>`}
+ </svg>`
 }
